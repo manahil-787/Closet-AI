@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ClosetAI — AI Outfit Generator</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <nav>
+    <a href="index.html" class="logo">Closet<span>AI</span></a>
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="wardrobe.html">My Wardrobe</a>
+      <a href="generator.html" class="active">AI Outfit Generator</a>
+      <a href="rent.html">Rent & Earn</a>
+      <div id="userNav"></div>
+    </div>
+  </nav>
+
+  <div class="container">
+    <div class="card">
+      <h2 style="margin-top:0;">Generate Outfits by Occasion</h2>
+      <p style="color:var(--muted);">Select your event below and click generate:</p>
+
+      <div class="occasion-grid">
+        <div class="pill selected" onclick="selectOccasion(this, 'Casual University Day')">Casual University</div>
+        <div class="pill" onclick="selectOccasion(this, 'Class Presentation')">Presentation</div>
+        <div class="pill" onclick="selectOccasion(this, 'Internship / Interview')">Internship</div>
+        <div class="pill" onclick="selectOccasion(this, 'Semi-Formal Event')">Semi-Formal</div>
+        <div class="pill" onclick="selectOccasion(this, 'Friends Outing / Cafe')">Outing</div>
+        <div class="pill" onclick="selectOccasion(this, 'Party / Dinner')">Party</div>
+      </div>
+
+      <button class="btn-primary" onclick="generateOutfits()">✨ Generate Outfits</button>
+      <div id="outfitResults" class="outfit-grid"></div>
+    </div>
+
+    <div class="card">
+      <h2 style="margin-top:0;">My Saved Outfits</h2>
+      <div id="savedGrid" class="outfit-grid"></div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ClosetAI — Peer-to-Peer Outfit Rental</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <nav>
+    <a href="index.html" class="logo">Closet<span>AI</span></a>
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="wardrobe.html">My Wardrobe</a>
+      <a href="generator.html">AI Outfit Generator</a>
+      <a href="rent.html" class="active">Rent & Earn</a>
+      <div id="userNav"></div>
+    </div>
+  </nav>
+
+  <div class="container">
+    <div class="card">
+      <h2 style="margin-top:0;">Need an Outfit? Post a Student Request</h2>
+      <p style="color:var(--muted); margin-bottom:18px;">
+        Apna area aur zaroorat likhein. Aas paas ke students aap ko apna outfit rent par offer kar sakenge.
+      </p>
+
+      <form onsubmit="postRentRequest(event)">
+        <div class="upload-row">
+          <input type="text" id="reqItem" placeholder="Kya chahiye? (e.g. Black Blazer for Presentation)" required />
+          <select id="reqArea" required>
+            <option value="">Select Your Area / Campus</option>
+            <option value="Johar Town / UMT">Johar Town / UMT</option>
+            <option value="Gulberg / FCCU">Gulberg / FCCU</option>
+            <option value="DHA / LUMS">DHA / LUMS</option>
+            <option value="Bahria Town">Bahria Town</option>
+            <option value="Hostel City / Main Campus">Hostel City / Main Campus</option>
+          </select>
+          <input type="number" id="reqBudget" placeholder="Budget/Day (Rs.)" min="100" required />
+        </div>
+        <div class="form-group">
+          <input type="text" id="reqDays" placeholder="Kitne dinon ke liye chahiye? (e.g. 2 Days - Friday & Saturday)" required />
+        </div>
+        <button type="submit" class="btn-primary">+ Post Outfit Request</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:16px;">
+        <div>
+          <h2 style="margin:0;">Nearby Student Requests (Earn by Lending)</h2>
+          <p style="color:var(--muted); margin:4px 0 0;">Apne area ke students ki requests dekhein aur apna outfit rent par dein.</p>
+        </div>
+        <select id="filterArea" onchange="renderRentRequests()" style="max-width:240px;">
+          <option value="ALL">All Areas</option>
+          <option value="Johar Town / UMT">Johar Town / UMT</option>
+          <option value="Gulberg / FCCU">Gulberg / FCCU</option>
+          <option value="DHA / LUMS">DHA / LUMS</option>
+          <option value="Bahria Town">Bahria Town</option>
+          <option value="Hostel City / Main Campus">Hostel City / Main Campus</option>
+        </select>
+      </div>
+
+      <div id="requestsGrid" class="outfit-grid"></div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

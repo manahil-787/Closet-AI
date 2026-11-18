@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ClosetAI — My Wardrobe</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <nav>
+    <a href="index.html" class="logo">Closet<span>AI</span></a>
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="wardrobe.html" class="active">My Wardrobe</a>
+      <a href="generator.html">AI Outfit Generator</a>
+      <a href="rent.html">Rent & Earn</a>
+      <div id="userNav"></div>
+    </div>
+  </nav>
+
+  <div class="container">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <div>
+          <h2 style="margin:0;">My Digital Wardrobe</h2>
+          <p style="color:var(--muted); margin:6px 0 18px;">Upload photos of your tops, bottoms, outerwear, and shoes.</p>
+        </div>
+        <a href="generator.html" class="btn-primary">Go to AI Outfit Generator →</a>
+      </div>
+
+      <div class="upload-row">
+        <select id="itemCategory">
+          <option value="Top">Top / Shirt / Kurti</option>
+          <option value="Bottom">Bottom / Jeans / Trousers</option>
+          <option value="Outerwear">Blazer / Jacket / Shawl</option>
+          <option value="Footwear">Shoes / Sneakers / Heels</option>
+        </select>
+        <input type="file" id="imageInput" accept="image/*" multiple />
+        <button class="btn-primary" onclick="uploadClothes()">+ Upload Clothes</button>
+      </div>
+
+      <div id="wardrobeGrid" class="wardrobe-grid"></div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
