@@ -56,12 +56,12 @@ export default function SignUpPage() {
     const ownerKey = getOwnerKey()
     const ext = file.name.split('.').pop()?.toLowerCase() || 'jpg'
     const path = `${ownerKey}/id-card.${ext}`
-    const { error: upErr } = await supabase.storage.from('idcards').upload(path, file, {
+    const { error: upErr } = await supabase.storage.from('wardrobe').upload(path, file, {
       contentType: file.type,
       upsert: true,
     })
     if (upErr) throw upErr
-    const { data } = await supabase.storage.from('idcards').createSignedUrl(path, 60 * 60)
+    const { data } = await supabase.storage.from('wardrobe').createSignedUrl(path, 60 * 60)
     if (!data?.signedUrl) throw new Error('Could not read the uploaded ID card. Please try again.')
     return path
   }
