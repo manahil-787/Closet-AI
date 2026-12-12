@@ -2,12 +2,13 @@ import { useEffect, useRef, useState } from 'react'
 import { supabase, getOwnerKey } from '../lib/supabase'
 import { useStudent } from '../lib/student-context'
 
-export const CATEGORIES = ['tops', 'bottoms', 'outerwear', 'footwear']
+export const CATEGORIES = ['tops', 'bottoms', 'outerwear', 'footwear', 'jewellery']
 export const CATEGORY_META = {
   tops: { label: 'Tops', emoji: '👕', badge: 'bg-sky-100 text-sky-700' },
   bottoms: { label: 'Bottoms', emoji: '👖', badge: 'bg-emerald-100 text-emerald-700' },
   outerwear: { label: 'Outerwear', emoji: '🧥', badge: 'bg-amber-100 text-amber-700' },
   footwear: { label: 'Footwear', emoji: '👟', badge: 'bg-rose-100 text-rose-700' },
+  jewellery: { label: 'Jewellery', emoji: '💎', badge: 'bg-purple-100 text-purple-700' },
 }
 
 const MAX_BYTES = 5 * 1024 * 1024

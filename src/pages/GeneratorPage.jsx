@@ -10,6 +10,8 @@ const OCCASION_META = {
   'Semi-Formal Event': { emoji: '🌙', hint: 'Society dinners, ceremonies and awards.' },
   'Friends Outing / Cafe': { emoji: '☕', hint: 'Relaxed, effortless, camera-ready.' },
   'Party / Dinner': { emoji: '🎉', hint: 'Statement pieces for the night out.' },
+  'Festive / Cultural Events': { emoji: '🪔', hint: 'Eid, cultural days and campus festivals.' },
+  'Weddings / Formal Dinner': { emoji: '💍', hint: 'Shaadi season and formal dinners.' },
 }
 
 export default function GeneratorPage() {
@@ -89,7 +91,7 @@ export default function GeneratorPage() {
         </div>
       )}
 
-      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 mb-10">
+      <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-10">
         {OCCASIONS.map((o) => (
           <button
             key={o}
@@ -123,7 +125,7 @@ export default function GeneratorPage() {
             </button>
           </div>
 
-          <div className="grid md:grid-cols-3 gap-6">
+          <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-6">
             {combos.map((combo, idx) => (
               <OutfitCard key={combo.key} combo={combo} idx={idx} onSave={() => saveOutfit(combo)} saving={savingId === combo.id} />
             ))}

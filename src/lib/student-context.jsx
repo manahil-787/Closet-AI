@@ -35,10 +35,12 @@ export function StudentProvider({ children }) {
     load()
   }, [load])
 
-  const signUp = useCallback(async ({ fullName, email, campusId }) => {
+  const signUp = useCallback(async ({ fullName, email, campusId, regNumber, idCardPath }) => {
     const campus = CAMPUSES.find((c) => c.id === campusId)
     if (!campus) throw new Error('Please pick a university from the list.')
     if (!/^\S+@\S+\.\S+$/.test(email)) throw new Error('Please enter a valid email address.')
+    if (!regNumber?.trim()) throw new Error('Please enter your registration / roll number.')
+    if (!idCardPath) throw new Error('Please upload your Student ID card photo.')
 
     const ownerKey = getOwnerKey()
     const { data: existing } = await supabase
@@ -57,6 +59,8 @@ export function StudentProvider({ children }) {
       campus_name: campus.fullName,
       lat: campus.lat,
       lng: campus.lng,
+      reg_number: regNumber.trim(),
+      id_card_url: idCardPath,
     }
     const { data, error } = await supabase
       .from('students')

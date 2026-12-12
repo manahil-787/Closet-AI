@@ -2,28 +2,38 @@
 
 ## Product intent & audience
 
-- Fashion/wardrobe app ("My Wardrobe") where users catalog their clothing items, likely for outfit organization.
-- Users access from both phones and laptops; mobile-friendly photo capture matters.
+- ClosetAI: student fashion & rental marketplace app ("My Wardrobe" + "Rent & Earn"), targeting university students in Taxila/Islamabad region.
+- Dual use: catalog clothing with AI outfit generation, and rent/sell items to other students.
+- Users on phones and laptops; mobile-friendly photo capture matters.
 
 ## Brand personality & voice
 
 - Bright, clean, friendly tone (e.g., "Tap to add a photo", friendly error messages).
-- Green primary brand color suggests a fresh/natural fashion identity.
+- Green primary brand color; fresh/natural fashion identity.
 
 ## Visual design & UX direction
 
-- Intended look: bright, clean light mode with off-white background.
-- Tailwind-based styling: white rounded cards with soft shadows, green primary buttons, full brand color palette across pages.
+- Bright, clean light mode with off-white background; Tailwind styling: white rounded cards, soft shadows, green primary buttons.
 - Prefers real device interactions (camera/gallery) over manual input like pasting URLs.
+- Interactive Taxila & Islamabad map with km distance calculator — explicitly kept intact; treat as a protected feature.
+- Trust cues matter to users: "🪪 Verified Student ID" badge on listings, status trackers with clear step progression.
 
 ## Decisions, constraints & rationale
 
-- Fixed missing PostCSS config — Tailwind directives weren't compiling, causing unstyled preview output. Tailwind compilation now works.
-- Photo uploads use project image storage bucket instead of image URLs.
-- Upload constraints: max 5 MB; JPG/PNG/WebP only; client-side validation with friendly errors; instant preview before adding.
-- Auth/permissions: photos are private — users can only see/manage their own wardrobe photos. Keep auth gating on storage access.
+- Fixed missing PostCSS config; Tailwind compilation works.
+- Photo uploads use project image storage bucket (not image URLs). Constraints: max 5 MB, JPG/PNG/WebP, client-side validation with friendly errors, instant preview.
+- Auth/permissions: photos private per user; keep auth gating on storage access. Student ID card uploads are private, never shown publicly.
+- Category taxonomy: Tops, Bottoms, Outerwear, Footwear, Jewellery (Earrings, Necklace, Watch, Bangles) across wardrobe and AI generator.
+- AI occasions include "Festive / Cultural Events" and "Weddings / Formal Dinner", pairing traditional outfits with jewellery + styling tips.
+- Verification requires University Registration/Roll Number + Student ID card photo (per .bolt/prompt instructions on secrets, never store actual credential values in memory).
+- Marketplace listings: Refundable Security Deposit (PKR), Safe Campus Handover Point selector (Main Gate, Student Cafe, Library, etc.), 3-step Rental Status tracker (Requested → Handed Over → Returned & Deposit Refunded), owner-advanceable.
+- Listings support "For Rent (Per Day)" or "For Sale (Pre-loved)" with matching price fields and All/Rent/Sale filters.
+- In-app chat drawer/modal on Rent & Earn via "Offer Outfit & Earn" / "Message Student"; designed so students avoid sharing phone numbers immediately.
+- Known limitation: starter/demo listings display verified badge without completed verification; new listings only show it post-verification.
 
 ## Open questions & assumptions
 
-- Exact brand color palette values beyond green primary not yet confirmed.
-- Assume storage bucket access rules align with per-user privacy; verify server-side enforcement if features expand.
+- Exact brand palette beyond green primary unconfirmed.
+- Assume storage bucket rules enforce per-user privacy; verify server-side enforcement as features expand.
+- Demo listings' verified badge may need gating or removal to avoid misleading trust signals.
+- Chat persistence/notifications scope beyond basic instant messages not yet defined.

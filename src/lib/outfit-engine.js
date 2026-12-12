@@ -29,6 +29,16 @@ const BASE_TIPS = {
     'Metallic or textured accents catch the light just right.',
     'Match your footwear to your most formal item in the fit.',
   ],
+  'Festive / Cultural Events': [
+    'Pair traditional wear with jhumkas or bangles for a complete festive look.',
+    'Pick one metal tone — gold OR silver — and keep all jewellery in it.',
+    'A pop of colour in the outfit lets statement jewellery shine.',
+  ],
+  'Weddings / Formal Dinner': [
+    'Heavier jewellery (necklace sets, chokers) pairs best with simple, solid outfits.',
+    'If the outfit is heavily embroidered, keep the jewellery delicate.',
+    'A classic watch and small earrings are perfect for formal dinners.',
+  ],
 }
 
 const CATEGORY_TIPS = {
@@ -36,9 +46,13 @@ const CATEGORY_TIPS = {
   bottoms: 'Tailored fits beat baggy ones for photos and posture.',
   outerwear: 'Throw your outer layer over shoulders for a styled, editorial feel.',
   footwear: 'Clean shoes, clean fit — wipe them before you head out.',
+  jewellery: 'Match your jewellery metal to your bag hardware and shoe buckles.',
 }
 
 export const OCCASIONS = Object.keys(BASE_TIPS)
+
+// Occasions that should prioritise jewellery in the generated looks.
+const JEWELLERY_OCCASIONS = new Set(['Festive / Cultural Events', 'Weddings / Formal Dinner', 'Semi-Formal Event', 'Party / Dinner'])
 
 function pick(arr, seed) {
   return arr[Math.abs(Math.floor(seed)) % arr.length]
@@ -59,10 +73,12 @@ export function generateOutfits(items, occasion, count = 3) {
   const bottoms = items.filter((i) => i.category === 'bottoms')
   const outerwear = items.filter((i) => i.category === 'outerwear')
   const footwear = items.filter((i) => i.category === 'footwear')
+  const jewellery = items.filter((i) => i.category === 'jewellery')
 
   const combos = []
   const seen = new Set()
   const seedBase = hash(occasion + items.map((i) => i.id).join(''))
+  const wantJewellery = JEWELLERY_OCCASIONS.has(occasion)
 
   for (let n = 0; n < count * 4 && combos.length < count; n++) {
     const seed = seedBase + n * 7919
@@ -70,8 +86,9 @@ export function generateOutfits(items, occasion, count = 3) {
     const bottom = bottoms.length ? pick(bottoms, seed + 1) : null
     const outer = outerwear.length ? pick(outerwear, seed + 2) : null
     const shoe = footwear.length ? pick(footwear, seed + 3) : null
+    const bling = jewellery.length && (wantJewellery || n % 2 === 0) ? pick(jewellery, seed + 4) : null
 
-    const pieces = [top, bottom, outer, shoe].filter(Boolean)
+    const pieces = [top, bottom, outer, shoe, bling].filter(Boolean)
     if (!top || !bottom) continue
 
     const key = pieces.map((p) => p.id).join('|')
@@ -81,6 +98,7 @@ export function generateOutfits(items, occasion, count = 3) {
     const tips = [...(BASE_TIPS[occasion] || [])]
     if (top) tips.push(CATEGORY_TIPS.tops)
     if (shoe) tips.push(CATEGORY_TIPS.footwear)
+    if (bling) tips.push(CATEGORY_TIPS.jewellery)
 
     combos.push({
       id: key,
