@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react'
-import { supabase } from '../lib/supabase'
+import { useEffect, useRef, useState } from 'react'
+import { supabase, getOwnerKey } from '../lib/supabase'
 import { useStudent } from '../lib/student-context'
 
 export const CATEGORIES = ['tops', 'bottoms', 'outerwear', 'footwear']
@@ -10,14 +10,18 @@ export const CATEGORY_META = {
   footwear: { label: 'Footwear', emoji: '👟', badge: 'bg-rose-100 text-rose-700' },
 }
 
+const MAX_BYTES = 5 * 1024 * 1024
+const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif']
+
 export default function WardrobePage() {
   const { student } = useStudent()
   const [items, setItems] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
   const [filter, setFilter] = useState('all')
-  const [form, setForm] = useState({ name: '', category: 'tops', image_url: '' })
+  const [form, setForm] = useState({ name: '', category: 'tops', file: null, preview: '' })
   const [saving, setSaving] = useState(false)
+  const fileInputRef = useRef(null)
 
   useEffect(() => {
     let cancelled = false
@@ -39,27 +43,59 @@ export default function WardrobePage() {
     }
   }, [student.id])
 
+  function pickFile(file) {
+    setError(null)
+    if (!file) return
+    if (!ALLOWED_TYPES.includes(file.type)) {
+      setError('Please choose a JPG, PNG or WebP photo.')
+      return
+    }
+    if (file.size > MAX_BYTES) {
+      setError('That photo is too large — please keep it under 5 MB.')
+      return
+    }
+    setForm((f) => ({ ...f, file, preview: URL.createObjectURL(file) }))
+  }
+
   async function handleUpload(e) {
     e.preventDefault()
-    if (!form.image_url || !form.name.trim()) return
+    if (!form.file || !form.name.trim()) return
     setSaving(true)
     setError(null)
-    const { data, error: err } = await supabase
-      .from('wardrobe_items')
-      .insert({
-        student_id: student.id,
-        category: form.category,
-        name: form.name.trim(),
-        image_url: form.image_url.trim(),
+    try {
+      const ownerKey = getOwnerKey()
+      const ext = form.file.name.split('.').pop()?.toLowerCase() || 'jpg'
+      const path = `${ownerKey}/${crypto.randomUUID()}.${ext}`
+      const { error: upErr } = await supabase.storage.from('wardrobe').upload(path, form.file, {
+        contentType: form.file.type,
+        upsert: false,
       })
-      .select()
-      .single()
-    if (err) setError(err.message)
-    else {
+      if (upErr) throw upErr
+
+      const { data: urlData } = supabase.storage.from('wardrobe').getPublicUrl(path)
+      const image_url = urlData?.publicUrl
+      if (!image_url) throw new Error('Could not get the photo link after upload.')
+
+      const { data, error: insErr } = await supabase
+        .from('wardrobe_items')
+        .insert({
+          student_id: student.id,
+          category: form.category,
+          name: form.name.trim(),
+          image_url,
+        })
+        .select()
+        .single()
+      if (insErr) throw insErr
+
       setItems((prev) => [data, ...prev])
-      setForm({ name: '', category: form.category, image_url: '' })
+      setForm({ name: '', category: form.category, file: null, preview: '' })
+      if (fileInputRef.current) fileInputRef.current.value = ''
+    } catch (err) {
+      setError(err.message || 'Something went wrong while adding the item.')
+    } finally {
+      setSaving(false)
     }
-    setSaving(false)
   }
 
   async function handleDelete(id) {
@@ -105,23 +141,42 @@ export default function WardrobePage() {
             className="bg-white rounded-3xl border border-stone-200 p-6 shadow-sm animate-fade-up"
           >
             <h2 className="font-display text-xl font-bold mb-4">Add an item</h2>
-            <label className="block text-sm font-semibold text-stone-700 mb-1.5">Photo URL</label>
+
             <input
-              type="url"
-              required
-              placeholder="https://…/shirt.jpg"
-              value={form.image_url}
-              onChange={(e) => setForm({ ...form, image_url: e.target.value })}
-              className="w-full px-4 py-2.5 rounded-2xl border border-stone-300 focus:ring-2 focus:ring-brand-400 focus:border-brand-400 outline-none transition text-sm mb-4"
+              ref={fileInputRef}
+              type="file"
+              accept="image/jpeg,image/png,image/webp,image/heic,image/heif"
+              className="hidden"
+              onChange={(e) => pickFile(e.target.files?.[0])}
             />
-            {form.image_url && (
-              <img
-                src={form.image_url}
-                alt="Preview"
-                className="w-full h-40 object-cover rounded-2xl mb-4 bg-stone-100"
-                onError={(e) => (e.target.style.opacity = 0.3)}
-              />
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              className="w-full border-2 border-dashed border-stone-300 rounded-2xl p-4 mb-4 hover:border-brand-400 hover:bg-brand-50/50 transition-colors group"
+            >
+              {form.preview ? (
+                <img src={form.preview} alt="Selected" className="w-full h-44 object-cover rounded-xl" />
+              ) : (
+                <div className="py-6 text-center">
+                  <div className="text-3xl mb-2 group-hover:scale-110 transition-transform">📷</div>
+                  <p className="text-sm font-semibold text-stone-700">Tap to add a photo</p>
+                  <p className="text-xs text-stone-400 mt-1">Camera or gallery · JPG, PNG, WebP · up to 5 MB</p>
+                </div>
+              )}
+            </button>
+            {form.preview && (
+              <button
+                type="button"
+                onClick={() => {
+                  setForm((f) => ({ ...f, file: null, preview: '' }))
+                  if (fileInputRef.current) fileInputRef.current.value = ''
+                }}
+                className="text-xs text-stone-400 hover:text-red-600 mb-4 transition-colors"
+              >
+                Choose a different photo
+              </button>
             )}
+
             <label className="block text-sm font-semibold text-stone-700 mb-1.5">Item name</label>
             <input
               type="text"
@@ -148,15 +203,12 @@ export default function WardrobePage() {
             </div>
             <button
               type="submit"
-              disabled={saving}
+              disabled={saving || !form.file}
               className="w-full py-3 rounded-2xl bg-stone-900 text-white font-semibold hover:bg-brand-700 transition-colors disabled:opacity-50"
             >
-              {saving ? 'Adding…' : 'Add to wardrobe'}
+              {saving ? 'Uploading…' : 'Add to wardrobe'}
             </button>
             {error && <p className="text-red-600 text-sm mt-3">{error}</p>}
-            <p className="text-xs text-stone-400 mt-4 leading-relaxed">
-              Paste a public image link of your item. It appears instantly in the cards on the left.
-            </p>
           </form>
         </aside>
       </div>
@@ -206,6 +258,7 @@ function ItemCard({ item, idx, onDelete }) {
         <img
           src={item.image_url}
           alt={item.name}
+          loading="lazy"
           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
         />
         <span className={`absolute top-3 left-3 px-3 py-1 rounded-full text-xs font-bold ${meta.badge}`}>
