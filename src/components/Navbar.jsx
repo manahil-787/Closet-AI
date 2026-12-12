@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useStudent } from '../lib/student-context'
+import NotificationBell from './NotificationBell'
 
 const MOBILE_ICON = (
   <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
@@ -68,13 +69,16 @@ export default function Navbar({ route, onNavigate, routes }) {
           )}
         </nav>
 
-        <button
-          className="md:hidden p-2 text-stone-700"
-          onClick={() => setOpen(!open)}
-          aria-label={open ? 'Close menu' : 'Open menu'}
-        >
+        <div className="flex items-center gap-1">
+          <NotificationBell onNavigate={onNavigate} />
+          <button
+            className="md:hidden p-2 text-stone-700"
+            onClick={() => setOpen(!open)}
+            aria-label={open ? 'Close menu' : 'Open menu'}
+          >
           {open ? CLOSE_ICON : MOBILE_ICON}
-        </button>
+          </button>
+        </div>
       </div>
 
       {open && (
